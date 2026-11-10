@@ -1,86 +1,77 @@
-import { useState } from 'react'
-import { login, guardarToken } from './api.js'
+import { useState } from "react";
+import { login, guardarToken } from "./api.js";
 
-function Login({onLogin}) {
-    const[user, setUser] = useState("");
-    const[password, setPassword] = useState("");
-    const[errorUser, setErrorUser] = useState("");
-    const[errorPassword, setErrorPassword] = useState("");
-    const[errorApi, setErrorApi] = useState("");
-    const[cargando, setCargando] = useState(false);
+function Login({ onLogin }) {
+    const [usuario, setUsuario] = useState("");
+    const [password, setPassword] = useState("");
+    const [errores, setErrores] = useState({});
+    const [errorServidor, setErrorServidor] = useState("");
+    const [enviando, setEnviando] = useState(false);
 
-    const validarFormulario = async () => {
-        let valido = true;
+    const enviar = async (e) => {
+        e.preventDefault();
+        const nuevos = {};
+        if (!usuario.trim()) nuevos.usuario = "El usuario es obligatorio";
+        if (!password) nuevos.password = "La contraseña es obligatoria";
+        setErrores(nuevos);
+        setErrorServidor("");
+        if (Object.keys(nuevos).length) return;
 
-        setErrorUser("");
-        setErrorPassword("");
-        setErrorApi("");
-
-        if (user.trim() === ""){
-            setErrorUser("El usuario es obligatorio");
-            valido = false;
-        }
-
-        if (password.trim() === ""){
-            setErrorPassword("La contraseña es obligatoria");
-            valido = false;
-        }
-
-        if (!valido) return;
-
-        // Validación del lado del servidor (Django)
-        setCargando(true);
         try {
-            const datos = await login(user.trim(), password);
+            setEnviando(true);
+            const datos = await login(usuario.trim(), password);
             guardarToken(datos.token);
             onLogin();
-        } catch (error) {
-            setErrorApi(error.message);
+        } catch {
+            setErrorServidor("Usuario o contraseña incorrectos");
         } finally {
-            setCargando(false);
+            setEnviando(false);
         }
-    }
+    };
 
     return (
-        <div>
-            <h2>Iniciar sesión</h2>
+        <div className="row justify-content-center">
+            <div className="col-12 col-md-6 col-lg-4">
+                <div className="card shadow">
+                    <div className="card-body p-4">
+                        <h2 className="h4 text-center mb-4">Iniciar sesión</h2>
 
-            {/* Input de usuario */}
-            <input
-                type="text"
-                placeholder="User"
-                value={user}
-                onChange={(e) => setUser(e.target.value)}
-            />
+                        <form onSubmit={enviar} noValidate>
+                            <div className="mb-3">
+                                <label className="form-label">Usuario</label>
+                                <input
+                                    type="text"
+                                    className={`form-control ${errores.usuario ? "is-invalid" : ""}`}
+                                    value={usuario}
+                                    onChange={(e) => setUsuario(e.target.value)}
+                                />
+                                <div className="invalid-feedback">{errores.usuario}</div>
+                            </div>
 
-            {/* Mensaje de error del usuario */}
-            {errorUser && (
-                <p>{errorUser}</p>
-            )}
+                            <div className="mb-3">
+                                <label className="form-label">Contraseña</label>
+                                <input
+                                    type="password"
+                                    className={`form-control ${errores.password ? "is-invalid" : ""}`}
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                />
+                                <div className="invalid-feedback">{errores.password}</div>
+                            </div>
 
-            {/* Input de contraseña */}
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-            />
+                            {errorServidor && (
+                                <div className="alert alert-danger py-2">{errorServidor}</div>
+                            )}
 
-            {/* Mensaje de error de contraseña */}
-            {errorPassword && (
-                <p>{errorPassword}</p>
-            )}
-
-            {/* Error devuelto por el backend (credenciales incorrectas, servidor caído...) */}
-            {errorApi && (
-                <p>{errorApi}</p>
-            )}
-
-            <button onClick={validarFormulario} disabled={cargando}>
-                {cargando ? "Entrando..." : "Iniciar sesión"}
-            </button>
+                            <button type="submit" className="btn btn-success w-100" disabled={enviando}>
+                                {enviando ? "Entrando..." : "Entrar"}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-    )
-};
+    );
+}
 
 export default Login;

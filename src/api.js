@@ -42,8 +42,16 @@ export const login = (username, password) =>
 
 export const obtenerPartidas = () => peticion("/partidas/");
 
-export const crearPartida = (nombre, juego = "oot") =>
+export const crearPartida = (nombre) =>
     peticion("/partidas/", {
         method: "POST",
-        body: JSON.stringify({ nombre, juego }),
+        body: JSON.stringify({ nombre }),
+    });
+
+export const obtenerTracker = (partidaId) =>
+    peticion(`/partidas/${partidaId}/tracker/`);
+
+export const alternarItem = (partidaId, itemId) =>
+    peticion(`/partidas/${partidaId}/items/${itemId}/toggle/`, {
+        method: "POST",
     });

@@ -1,20 +1,16 @@
 import { useState, useEffect } from "react";
 import { obtenerPartidas, crearPartida } from "./api.js";
 
-function RunMenu({ onLogout }) {
-    // 1. Estados: partidas guardadas en la base de datos
+function RunMenu({ onLogout, onAbrirPartida }) {
     const [partidas, setPartidas] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
     const [mostrarRegistros, setMostrarRegistros] = useState(false);
     const [creando, setCreando] = useState(false);
     const [nombre, setNombre] = useState("");
-    const [juego, setJuego] = useState("oot");
 
-    // Ya no es un valor simulado: depende de lo que haya en la BD
     const safeRunOn = partidas.length > 0;
 
-    // 2. Cargar partidas al abrir el menú (GET /api/partidas/)
     useEffect(() => {
         obtenerPartidas()
             .then(setPartidas)
@@ -25,7 +21,6 @@ function RunMenu({ onLogout }) {
             .finally(() => setCargando(false));
     }, [onLogout]);
 
-    // 3. Funciones para cada botón
     const startNewRun = async () => {
         if (nombre.trim() === "") {
             setError("Escribe un nombre para la partida");
@@ -33,87 +28,85 @@ function RunMenu({ onLogout }) {
         }
         try {
             setError("");
-            const nueva = await crearPartida(nombre.trim(), juego);
-            setPartidas([nueva, ...partidas]);
+            const nueva = await crearPartida(nombre.trim());
             setNombre("");
             setCreando(false);
+            onAbrirPartida(nueva.id);
         } catch (e) {
             setError(e.message);
         }
     };
 
-    const continueRun = () => {
-        const ultima = partidas[0]; // el backend las ordena por última actualización
-        console.log("Continuar partida:", ultima);
-    };
+    const continueRun = () => onAbrirPartida(partidas[0].id);
+    const seeRecord = () => setMostrarRegistros(!mostrarRegistros);
 
-    const seeRecord = () => {
-        setMostrarRegistros(!mostrarRegistros);
-    };
-
-    if (cargando) return <p>Cargando...</p>;
+    if (cargando) {
+        return (
+            <div className="text-center py-5">
+                <div className="spinner-border text-warning" role="status" />
+            </div>
+        );
+    }
 
     return (
-        <div>
-            <h2>¿Qué quieres hacer?</h2>
+        <div className="row justify-content-center">
+            <div className="col-12 col-md-8 col-lg-6">
 
-            <div>
-                {/* Nueva partida */}
-                <button onClick={() => setCreando(!creando)}>
-                    Iniciar nueva partida
-                </button>
-
-                {/* Continuar partida */}
-                <button
-                    onClick={continueRun}
-                    disabled={!safeRunOn}
-                >
-                    Continuar partida
-                </button>
-
-                {/* Ver registros */}
-                <button onClick={seeRecord}>
-                    Ver registros
-                </button>
-
-                <button onClick={onLogout}>
-                    Cerrar sesión
-                </button>
-            </div>
-
-            {/* Formulario de nueva partida */}
-            {creando && (
-                <div>
-                    <input
-                        type="text"
-                        placeholder="Nombre de la partida"
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                    />
-                    <select value={juego} onChange={(e) => setJuego(e.target.value)}>
-                        <option value="ss">Skyward Sword</option>
-                    </select>
-                    <button onClick={startNewRun}>Crear</button>
+                <div className="d-grid gap-2 mb-4">
+                    <button className="btn btn-success btn-lg" onClick={() => setCreando(!creando)}>
+                        Iniciar nueva partida
+                    </button>
+                    <button className="btn btn-primary btn-lg" onClick={continueRun} disabled={!safeRunOn}>
+                        Continuar partida
+                    </button>
+                    <button className="btn btn-outline-warning btn-lg" onClick={seeRecord}>
+                        Ver registros
+                    </button>
                 </div>
-            )}
 
-            {/* Mensaje para saber por qué está deshabilitado */}
-            {!safeRunOn && (
-                <p>No hay ninguna partida guardada.</p>
-            )}
+                {creando && (
+                    <div className="input-group mb-4">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Nombre de la partida"
+                            value={nombre}
+                            onChange={(e) => setNombre(e.target.value)}
+                        />
+                        <button className="btn btn-success" onClick={startNewRun}>
+                            Crear
+                        </button>
+                    </div>
+                )}
 
-            {/* Lista de registros */}
-            {mostrarRegistros && (
-                <ul>
-                    {partidas.map((p) => (
-                        <li key={p.id}>
-                            {p.nombre} — {p.juego === "oot" ? "Ocarina of Time" : "Skyward Sword"}
-                        </li>
-                    ))}
-                </ul>
-            )}
+                {!safeRunOn && (
+                    <p className="text-center text-secondary">No hay ninguna partida guardada.</p>
+                )}
 
-            {error && <p>{error}</p>}
+                {mostrarRegistros && (
+                    <ul className="list-group mb-4">
+                        {partidas.map((p) => (
+                            <li
+                                key={p.id}
+                                className="list-group-item d-flex justify-content-between align-items-center"
+                            >
+                                <div>
+                                    <strong>{p.nombre}</strong>
+                                    <span className="badge text-bg-secondary ms-2">Skyward Sword</span>
+                                </div>
+                                <button
+                                    className="btn btn-sm btn-outline-light"
+                                    onClick={() => onAbrirPartida(p.id)}
+                                >
+                                    Abrir
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {error && <div className="alert alert-danger">{error}</div>}
+            </div>
         </div>
     );
 }
