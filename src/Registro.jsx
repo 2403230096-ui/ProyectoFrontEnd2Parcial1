@@ -58,7 +58,6 @@ function Registro({ onRegistro, onVolver }) {
                 <div className="card shadow">
                     <div className="card-body p-4">
                         <h2 className="h4 text-center mb-4">Crear cuenta</h2>
-
                         <form onSubmit={enviar} noValidate>
                             <div className="mb-3">
                                 <label className="form-label">Usuario</label>
