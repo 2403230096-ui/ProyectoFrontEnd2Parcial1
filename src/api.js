@@ -22,12 +22,17 @@ async function peticion(ruta, opciones = {}) {
         borrarToken(); // token inválido o vencido
         throw new Error("Sesión expirada");
     }
+    if (respuesta.status === 429) {
+        throw new Error("Demasiados intentos. Espera un momento e inténtalo de nuevo.");
+    }
 
     if (!respuesta.ok) {
         const datos = await respuesta.json().catch(() => ({}));
-        throw new Error(
-            datos.non_field_errors?.[0] ?? "Error al comunicarse con el servidor"
+        const error = new Error(
+            datos.non_field_errors?.[0] ?? datos.error ?? "Error al comunicarse con el servidor"
         );
+        error.campos = datos; // errores por campo, ej. { username: ["Ese usuario ya existe."] }
+        throw error;
     }
 
     return respuesta.status === 204 ? null : respuesta.json();
@@ -51,7 +56,43 @@ export const crearPartida = (nombre) =>
 export const obtenerTracker = (partidaId) =>
     peticion(`/partidas/${partidaId}/tracker/`);
 
-export const alternarItem = (partidaId, itemId) =>
-    peticion(`/partidas/${partidaId}/items/${itemId}/toggle/`, {
+// delta = +1 (clic izquierdo) o -1 (clic derecho)
+export const ajustarItem = (partidaId, itemId, delta) =>
+    peticion(`/partidas/${partidaId}/items/${itemId}/ajustar/`, {
         method: "POST",
+        body: JSON.stringify({ delta }),
+    });
+
+// campo = "llaves" | "mapa" | "llave_jefe"
+export const ajustarMazmorra = (partidaId, mazmorraId, campo, delta) =>
+    peticion(`/partidas/${partidaId}/mazmorras/${mazmorraId}/ajustar/`, {
+        method: "POST",
+        body: JSON.stringify({ campo, delta }),
+    });
+
+// Guarda el cronómetro: segundos acumulados y si está en pausa.
+// keepalive permite que la petición termine aunque se cierre la pestaña.
+export const guardarTiempo = (partidaId, segundos, pausado, keepalive = false) =>
+    peticion(`/partidas/${partidaId}/tiempo/`, {
+        method: "POST",
+        body: JSON.stringify({ segundos, pausado }),
+        keepalive,
+    });
+
+// Marca la partida como terminada y guarda el tiempo final del cronómetro
+export const terminarPartida = (partidaId, segundos) =>
+    peticion(`/partidas/${partidaId}/terminar/`, {
+        method: "POST",
+        body: JSON.stringify({ segundos }),
+    });
+
+// Quita el estado de terminada (el cronómetro queda en pausa)
+export const reabrirPartida = (partidaId) =>
+    peticion(`/partidas/${partidaId}/reabrir/`, { method: "POST" });
+
+// Crea la cuenta y devuelve { token }, igual que login()
+export const registrar = (username, password) =>
+    peticion("/registro/", {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
     });

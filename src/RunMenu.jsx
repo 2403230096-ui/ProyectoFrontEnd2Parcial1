@@ -1,5 +1,24 @@
 import { useState, useEffect } from "react";
 import { obtenerPartidas, crearPartida } from "./api.js";
+import { formatearTiempo, formatearFecha } from "./utils.js";
+
+function FilaPartida({ p, onAbrir }) {
+    return (
+        <li className="list-group-item d-flex align-items-center gap-2">
+            <div className="me-auto">
+                <strong>{p.nombre}</strong>
+                <div className="small text-secondary">
+                    {formatearTiempo(p.tiempo_segundos)} · {p.porcentaje}%
+                    {p.terminada && ` · Terminada el ${formatearFecha(p.fecha_termino)}`}
+                </div>
+            </div>
+            {p.terminada && <span className="badge text-bg-success">Terminada</span>}
+            <button className="btn btn-sm btn-outline-light" onClick={() => onAbrir(p.id)}>
+                {p.terminada ? "Ver" : "Abrir"}
+            </button>
+        </li>
+    );
+}
 
 function RunMenu({ onLogout, onAbrirPartida }) {
     const [partidas, setPartidas] = useState([]);
@@ -9,7 +28,10 @@ function RunMenu({ onLogout, onAbrirPartida }) {
     const [creando, setCreando] = useState(false);
     const [nombre, setNombre] = useState("");
 
-    const safeRunOn = partidas.length > 0;
+    // "Continuar partida" solo considera las partidas en curso
+    const enCurso = partidas.filter((p) => !p.terminada);
+    const terminadas = partidas.filter((p) => p.terminada);
+    const safeRunOn = enCurso.length > 0;
 
     useEffect(() => {
         obtenerPartidas()
@@ -37,7 +59,8 @@ function RunMenu({ onLogout, onAbrirPartida }) {
         }
     };
 
-    const continueRun = () => onAbrirPartida(partidas[0].id);
+    // El backend las ordena por última actualización: la primera en curso es la más reciente
+    const continueRun = () => onAbrirPartida(enCurso[0].id);
     const seeRecord = () => setMostrarRegistros(!mostrarRegistros);
 
     if (cargando) {
@@ -50,7 +73,8 @@ function RunMenu({ onLogout, onAbrirPartida }) {
 
     return (
         <div className="row justify-content-center">
-            <div className="col-12 col-md-8 col-lg-6">
+            <div className="col-12 col-md-8 col-lg-6 panel-vidrio">
+                <h2 className="text-center mb-4">¿Qué quieres hacer?</h2>
 
                 <div className="d-grid gap-2 mb-4">
                     <button className="btn btn-success btn-lg" onClick={() => setCreando(!creando)}>
@@ -80,29 +104,41 @@ function RunMenu({ onLogout, onAbrirPartida }) {
                 )}
 
                 {!safeRunOn && (
-                    <p className="text-center text-secondary">No hay ninguna partida guardada.</p>
+                    <p className="text-center text-secondary">
+                        {partidas.length === 0
+                            ? "No hay ninguna partida guardada."
+                            : "No tienes partidas en curso."}
+                    </p>
                 )}
 
                 {mostrarRegistros && (
-                    <ul className="list-group mb-4">
-                        {partidas.map((p) => (
-                            <li
-                                key={p.id}
-                                className="list-group-item d-flex justify-content-between align-items-center"
-                            >
-                                <div>
-                                    <strong>{p.nombre}</strong>
-                                    <span className="badge text-bg-secondary ms-2">Skyward Sword</span>
-                                </div>
-                                <button
-                                    className="btn btn-sm btn-outline-light"
-                                    onClick={() => onAbrirPartida(p.id)}
-                                >
-                                    Abrir
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="mb-4">
+                        {enCurso.length > 0 && (
+                            <>
+                                <h3 className="h6 text-uppercase text-secondary">En curso</h3>
+                                <ul className="list-group mb-3">
+                                    {enCurso.map((p) => (
+                                        <FilaPartida key={p.id} p={p} onAbrir={onAbrirPartida} />
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+
+                        {terminadas.length > 0 && (
+                            <>
+                                <h3 className="h6 text-uppercase text-secondary">Terminadas</h3>
+                                <ul className="list-group">
+                                    {terminadas.map((p) => (
+                                        <FilaPartida key={p.id} p={p} onAbrir={onAbrirPartida} />
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+
+                        {partidas.length === 0 && (
+                            <p className="text-center text-secondary">Aún no hay registros.</p>
+                        )}
+                    </div>
                 )}
 
                 {error && <div className="alert alert-danger">{error}</div>}

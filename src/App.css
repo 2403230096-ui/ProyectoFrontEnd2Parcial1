@@ -39,3 +39,205 @@
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.item-card { position: relative; user-select: none; }
+.nivel-badge { position: absolute; top: 6px; right: 6px; font-size: 0.65rem; }
+
+/* Tablas de insectos, tesoros y mazmorras */
+.tabla-zelda { --bs-table-bg: transparent; }
+.icono-fila { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; }
+.fila-activa td { color: var(--zelda-dorado); }
+.contador { display: inline-block; min-width: 2.5rem; text-align: center; font-weight: 700; }
+.btn-contador { width: 28px; height: 28px; padding: 0; line-height: 1; }
+
+/* Iconos de mapa y llave del jefe */
+.casilla {
+  width: 40px; height: 40px; object-fit: contain; cursor: pointer;
+  opacity: 0.3; filter: grayscale(1);
+  transition: opacity 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.casilla:hover { transform: scale(1.1); }
+.casilla.activa { opacity: 1; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.7)); }
+
+/* Fondos por pantalla (las imágenes están en public/) */
+body[data-fondo="login"] {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.55)),
+    url("/SS_Sky_Artwork.png") center / cover no-repeat fixed;
+}
+body[data-fondo="menu"] {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)),
+    url("/SS_Key_Artwork.jpg") center / cover no-repeat fixed;
+}
+/* En celular, "fixed" suele fallar */
+@media (max-width: 768px) {
+  body[data-fondo="login"],
+  body[data-fondo="menu"] { background-attachment: scroll; }
+}
+
+/* Panel translúcido para que el texto se lea sobre la ilustración */
+.panel-vidrio {
+  background: rgba(11, 15, 18, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+.item-card { position: relative; user-select: none; }
+.nivel-badge { position: absolute; top: 6px; right: 6px; font-size: 0.65rem; }
+
+/* Tablas de insectos, tesoros y mazmorras */
+.tabla-zelda { --bs-table-bg: transparent; }
+.icono-fila { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; }
+.fila-activa td { color: var(--zelda-dorado); }
+.contador { display: inline-block; min-width: 2.5rem; text-align: center; font-weight: 700; }
+.btn-contador { width: 28px; height: 28px; padding: 0; line-height: 1; }
+
+/* Iconos de mapa y llave del jefe */
+.casilla {
+  width: 40px; height: 40px; object-fit: contain; cursor: pointer;
+  opacity: 0.3; filter: grayscale(1);
+  transition: opacity 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.casilla:hover { transform: scale(1.1); }
+.casilla.activa { opacity: 1; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.7)); }
+
+/* Cronómetro */
+.cronometro-tiempo {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--zelda-dorado);
+}
+.cronometro-tiempo.en-pausa { opacity: 0.5; }
+
+.item-card { position: relative; user-select: none; }
+.nivel-badge { position: absolute; top: 6px; right: 6px; font-size: 0.65rem; }
+
+/* Tablas de insectos, tesoros y mazmorras */
+.tabla-zelda { --bs-table-bg: transparent; }
+.icono-fila { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; }
+.fila-activa td { color: var(--zelda-dorado); }
+.contador { display: inline-block; min-width: 2.5rem; text-align: center; font-weight: 700; }
+.btn-contador { width: 28px; height: 28px; padding: 0; line-height: 1; }
+
+/* Iconos de mapa y llave del jefe */
+.casilla {
+  width: 40px; height: 40px; object-fit: contain; cursor: pointer;
+  opacity: 0.3; filter: grayscale(1);
+  transition: opacity 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.casilla:hover { transform: scale(1.1); }
+.casilla.activa { opacity: 1; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.7)); }
+
+/* Cronómetro */
+.cronometro-tiempo {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--zelda-dorado);
+}
+.cronometro-tiempo.en-pausa { opacity: 0.5; }
+
+/* Partida terminada: solo lectura */
+.solo-lectura { pointer-events: none; opacity: 0.85; }
+.solo-lectura .item-card { animation: none; }
+
+.item-card { position: relative; user-select: none; }
+.nivel-badge { position: absolute; top: 6px; right: 6px; font-size: 0.65rem; }
+
+/* Tablas de insectos, tesoros y mazmorras */
+.tabla-zelda { --bs-table-bg: transparent; }
+.icono-fila { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; }
+.fila-activa td { color: var(--zelda-dorado); }
+.contador { display: inline-block; min-width: 2.5rem; text-align: center; font-weight: 700; }
+.btn-contador { width: 28px; height: 28px; padding: 0; line-height: 1; }
+
+/* Iconos de mapa y llave del jefe */
+.casilla {
+  width: 40px; height: 40px; object-fit: contain; cursor: pointer;
+  opacity: 0.3; filter: grayscale(1);
+  transition: opacity 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.casilla:hover { transform: scale(1.1); }
+.casilla.activa { opacity: 1; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.7)); }
+
+/* Cronómetro */
+.cronometro-tiempo {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--zelda-dorado);
+}
+.cronometro-tiempo.en-pausa { opacity: 0.5; }
+
+/* Partida terminada: solo lectura */
+.solo-lectura { pointer-events: none; opacity: 0.85; }
+.solo-lectura .item-card { animation: none; }
+
+.item-card { position: relative; user-select: none; }
+.nivel-badge { position: absolute; top: 6px; right: 6px; font-size: 0.65rem; }
+
+/* Tablas de insectos, tesoros y mazmorras */
+.tabla-zelda { --bs-table-bg: transparent; }
+.icono-fila { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; }
+.fila-activa td { color: var(--zelda-dorado); }
+.contador { display: inline-block; min-width: 2.5rem; text-align: center; font-weight: 700; }
+.btn-contador { width: 28px; height: 28px; padding: 0; line-height: 1; }
+
+/* Iconos de mapa y llave del jefe */
+.casilla {
+  width: 40px; height: 40px; object-fit: contain; cursor: pointer;
+  opacity: 0.3; filter: grayscale(1);
+  transition: opacity 0.15s ease, filter 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.casilla:hover { transform: scale(1.1); }
+.casilla.activa { opacity: 1; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.7)); }
+
+/* Cronómetro */
+.cronometro-tiempo {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--zelda-dorado);
+}
+.cronometro-tiempo.en-pausa { opacity: 0.5; }
+
+/* Partida terminada: solo lectura */
+.solo-lectura { pointer-events: none; opacity: 0.85; }
+.solo-lectura .item-card { animation: none; }
+
+/* Registro: usa el mismo fondo que el inicio de sesión.
+   En tu App.css, cambia el selector  body[data-fondo="login"]  por:
+     body[data-fondo="login"],
+     body[data-fondo="registro"] { ... }
+   y haz lo mismo dentro del @media (max-width: 768px). */
+
+/* Barra de progreso: el porcentaje va en el centro de toda la barra */
+.barra-progreso { position: relative; }
+.barra-porcentaje {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}

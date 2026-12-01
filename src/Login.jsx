@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { login, guardarToken } from "./api.js";
 
-function Login({ onLogin }) {
+function Login({ onLogin, onIrARegistro }) {
     const [usuario, setUsuario] = useState("");
     const [password, setPassword] = useState("");
     const [errores, setErrores] = useState({});
@@ -67,6 +67,16 @@ function Login({ onLogin }) {
                                 {enviando ? "Entrando..." : "Entrar"}
                             </button>
                         </form>
+                            <p className="text-center text-secondary small mt-3 mb-0">
+                            ¿No tienes cuenta?{" "}
+                            <button
+                                type="button"
+                                className="btn btn-link btn-sm p-0 align-baseline"
+                                onClick={onIrARegistro}
+                            >
+                                Crear cuenta
+                            </button>
+                        </p>
                     </div>
                 </div>
             </div>
